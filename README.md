@@ -4,6 +4,8 @@
 
 Value at Risk (VaR) is the standard measure of market risk, but it can fail when markets fall. This project computes it with three methods, replays past crises, then checks whether the VaR would have worked.
 
+**Short answer:** on 99% of days, the loss stays below about EUR 32,000. In a crisis like 2008 or Covid, it would be around EUR 300,000. The VaR is also exceeded more often than promised, so it should not be used alone.
+
 - **Portfolio (20% each):** LVMH (MC), TotalEnergies (TTE), BNP Paribas (BNP), Sanofi (SAN) and a euro government bond ETF (iShares 7-10yr, IBGM).
 - **Data:** daily prices from January 2008 to November 2026 (Yahoo Finance).
 - **Full analysis:** [portfolio_var.ipynb](portfolio_var.ipynb)
@@ -16,13 +18,13 @@ Value at Risk (VaR) is the standard measure of market risk, but it can fail when
 | VaR 99% | 31,800 | 26,600 | 26,500 |
 | Expected Shortfall 97.5% | 33,700 | 26,700 | 26,600 |
 
-On 99% of days, the portfolio loses less than about EUR 32,000. Expected Shortfall is the average loss on the worst 2.5% of days.
+These figures use the whole period (2008-2026). On 99% of days, the portfolio loses less than about EUR 32,000. Expected Shortfall is the average loss on the worst 2.5% of days.
 
 | Stress scenario | Loss (EUR, rounded) |
 |:---|---:|
 | 2008 crisis (Sept. 2008 to March 2009) | 272,400 |
 | Covid crash (19 Feb. to 18 March 2020) | 317,400 |
-| Interest rates +200 bp | 26,400 |
+| Interest rates +200 bp (bond ETF only) | 26,400 |
 
 A crisis like Covid would cost about 32% of the portfolio in one month. VaR alone does not show this, because it describes ordinary days.
 
@@ -35,7 +37,7 @@ An exception is a day when the loss is larger than the VaR. There are too many t
 
 ## Main findings
 
-### 1. One stock brings a third of the risk
+### 1. One stock accounts for a third of the risk
 
 Each asset is 20% of the capital, but not 20% of the risk. BNP Paribas alone brings about 35% of it, while the bond ETF adds almost none.
 
@@ -59,6 +61,8 @@ Each day, the VaR is computed on the last 250 days. When a crisis starts, these 
 
 ![Backtest of the 99% historical VaR](outputs/var_backtest.png)
 
+The window length matters too. With 250 days, the 99% VaR depends on the 3 or 4 worst days only, so it is imprecise. With 500 days, the historical VaR passes the Kupiec test (50 exceptions for 43 expected, p = 0.29), but 11 of them fall in 2020: a longer window is more accurate, but even slower.
+
 ## Method
 
 1. **Portfolio:** daily returns and share of the total risk brought by each asset.
@@ -73,7 +77,7 @@ Each day, the VaR is computed on the last 250 days. When a crisis starts, these 
 - Only five assets, and all four stocks are French.
 - The convexity of the bond ETF (60) is an assumption.
 - The Kupiec test counts exceptions but ignores whether they are clustered.
-- Next step: give more weight to recent days, so that the VaR reacts faster.
+- Next step: keep a long window, but scale past returns to today's volatility, so that the VaR is both accurate and fast.
 
 ## Run the project
 
